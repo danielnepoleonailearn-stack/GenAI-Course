@@ -1,0 +1,296 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2bfc2087-36a1-4d23-9e99-65d73628093c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1Odq9VEP417XfgzshNdiGME0_VZKhVIJe",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "75802f1f-1f99-4eaf-9d57-d2a0a82f21f9",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "qR3D5ZI3jFUtXZV7",
+          "name": "Google Drive account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "269be3e1-a43e-4a19-b355-4f7397563ced",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\nconst output = [];\nconst seenStudents = new Set();\n\n// Standardize capitalization\nfunction toTitleCase(value) {\n  return value\n    .toLowerCase()\n    .replace(/\\b[a-z]/g, char => char.toUpperCase());\n}\n\nfor (const item of items) {\n\n  // 1. Trim whitespace\n  const student = {};\n\n  for (const [key, value] of Object.entries(item.json)) {\n    student[key] =\n      typeof value === 'string' ? value.trim() : value;\n  }\n\n  // 2. Standardize capitalization\n  if (student.Student_ID) {\n    student.Student_ID = student.Student_ID.toUpperCase();\n  }\n\n  if (student.Name) {\n    student.Name = toTitleCase(student.Name);\n  }\n\n  if (student.Email) {\n    student.Email = student.Email.toLowerCase();\n  }\n\n  if (student.Course) {\n    student.Course = toTitleCase(student.Course);\n  }\n\n  if (student.City) {\n    student.City = toTitleCase(student.City);\n  }\n\n  if (student.Fee_Paid) {\n    student.Fee_Paid = student.Fee_Paid.toLowerCase();\n  }\n\n  // 3. Preserve records with missing emails\n  // Do not remove them during duplicate checking\n  if (!student.Email) {\n    output.push({ json: student });\n    continue;\n  }\n\n  // 4. Check duplicates using Name + Email + Course\n  const duplicateKey = [\n    student.Name.toLowerCase(),\n    student.Email.toLowerCase(),\n    student.Course.toLowerCase()\n  ].join('|');\n\n  if (seenStudents.has(duplicateKey)) {\n    continue;\n  }\n\n  seenStudents.add(duplicateKey);\n\n  // 5. Keep unique records\n  output.push({ json: student });\n}\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "12211ae7-1c4f-4ed5-a16f-0371e128ad32",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0853e441-5ae5-45a6-a3ee-37dc5794dbdd",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        0
+      ],
+      "id": "cc4dba99-9017-4d12-b0c6-310860eeae07",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "options": {
+          "fileName": "student_enrollment_clean"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "c9014d87-3c14-4b48-88ea-de098145fef4",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "options": {
+          "fileName": "student_enrollment_needs_review"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        96
+      ],
+      "id": "ebbe3567-a209-47b9-862e-d28688b7ba49",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1360,
+        -96
+      ],
+      "id": "b91205e6-802f-40eb-963b-211482c44025",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "qR3D5ZI3jFUtXZV7",
+          "name": "Google Drive account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1344,
+        96
+      ],
+      "id": "6ee78ef6-ab23-45cd-8998-7d2bf44ef1bc",
+      "name": "Upload file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "qR3D5ZI3jFUtXZV7",
+          "name": "Google Drive account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Upload file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file1": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5797a075-392e-4cc1-a90d-7ae07ef75d1b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1c43e6c348bbf39187e23df9bc329a8be093316828dbba05fe35e7f44fa8e596"
+  },
+  "nodeGroups": [],
+  "id": "NRfIQhDhP6JBumNq",
+  "tags": []
+}
