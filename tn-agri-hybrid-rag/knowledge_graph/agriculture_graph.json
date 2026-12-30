@@ -1,0 +1,106 @@
+{
+    "directed": true,
+    "multigraph": false,
+    "graph": {},
+    "nodes": [
+        {
+            "type": "Scheme",
+            "category": "Central",
+            "id": "Institutional Credit Facilities"
+        },
+        {
+            "type": "Scheme",
+            "category": "Central",
+            "id": "Integrated Cereal Development Programme (ICDP)-Rice"
+        },
+        {
+            "type": "Scheme",
+            "category": "Central",
+            "id": "Minikit Programme for Rice"
+        },
+        {
+            "type": "Scheme",
+            "category": "Central",
+            "id": "Minimum Support Price Scheme"
+        },
+        {
+            "type": "Scheme",
+            "category": "Central",
+            "id": "National Agricultural Insurance Scheme (NAIS)"
+        },
+        {
+            "type": "Loan",
+            "id": "Crop Loan"
+        },
+        {
+            "type": "Loan",
+            "id": "Produce Marketing Loan"
+        },
+        {
+            "type": "Loan",
+            "id": "Kisan Credit Card Scheme"
+        },
+        {
+            "type": "Loan",
+            "id": "Agricultural Term Loan"
+        },
+        {
+            "type": "Organization",
+            "id": "Central Government"
+        },
+        {
+            "type": "Department",
+            "id": "Department of Agriculture"
+        },
+        {
+            "type": "Organization",
+            "id": "General Insurance Corporation of India"
+        },
+        {
+            "type": "Organization",
+            "id": "Commission for Agricultural Costs and Prices"
+        }
+    ],
+    "edges": [
+        {
+            "relationship": "includes",
+            "source": "Institutional Credit Facilities",
+            "target": "Crop Loan"
+        },
+        {
+            "relationship": "includes",
+            "source": "Institutional Credit Facilities",
+            "target": "Produce Marketing Loan"
+        },
+        {
+            "relationship": "includes",
+            "source": "Institutional Credit Facilities",
+            "target": "Kisan Credit Card Scheme"
+        },
+        {
+            "relationship": "includes",
+            "source": "Institutional Credit Facilities",
+            "target": "Agricultural Term Loan"
+        },
+        {
+            "relationship": "sponsored_by",
+            "source": "Integrated Cereal Development Programme (ICDP)-Rice",
+            "target": "Central Government"
+        },
+        {
+            "relationship": "funded_by",
+            "source": "Minikit Programme for Rice",
+            "target": "Central Government"
+        },
+        {
+            "relationship": "price_recommendation_by",
+            "source": "Minimum Support Price Scheme",
+            "target": "Commission for Agricultural Costs and Prices"
+        },
+        {
+            "relationship": "implemented_by",
+            "source": "National Agricultural Insurance Scheme (NAIS)",
+            "target": "General Insurance Corporation of India"
+        }
+    ]
+}

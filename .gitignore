@@ -50,3 +50,5 @@ Thumbs.db
 
 models/
 Practise/vector_store/
+tn-agri-hybrid-rag/inspect_markdown.py
+tn-agri-hybrid-rag/test_knowledge_graph.py
