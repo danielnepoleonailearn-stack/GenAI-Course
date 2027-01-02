@@ -1,0 +1,136 @@
+{
+  "name": "n8n-google-sheet-to-email-generation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "22478b06-fb8a-465b-b657-317a756dafdf",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "10DHgShK8CC3_89N1x6SQnztoKVeRmZpXUuTp8pscXxc",
+          "mode": "list",
+          "cachedResultName": "Emai_Generation_Course_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10DHgShK8CC3_89N1x6SQnztoKVeRmZpXUuTp8pscXxc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10DHgShK8CC3_89N1x6SQnztoKVeRmZpXUuTp8pscXxc/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "6a6cadac-3075-44be-a95a-39c234f48afd",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rTsHebgqCvYV0myQ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst rows = $input.all();\n\n// Generate HTML for each student record\nconst records = rows.map((item, index) => {\n\n    const name = item.json.Name || \"N/A\";\n    const course = item.json.Course || \"N/A\";\n    const status = item.json.Status || \"N/A\";\n\n    return `\n        <div style=\"margin-bottom: 20px;\">\n            <strong>Student ${index + 1}</strong>\n            <hr>\n            <p><strong>Name:</strong> ${name}</p>\n            <p><strong>Course:</strong> ${course}</p>\n            <p><strong>Status:</strong> ${status}</p>\n        </div>\n    `;\n\n}).join(\"\");\n\n// Email subject\nconst subject = \"Data Summary from Google Sheet\";\n\n// HTML email body\nconst body = `\n<div style=\"font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6;\">\n\n    <p>Hi,</p>\n\n    <p>Here is the latest data from the Google Sheet:</p>\n\n    ${records}\n\n    <hr>\n\n    <p><strong>Total Records:</strong> ${rows.length}</p>\n\n    <p>\n        Regards,<br>\n        Your Automation Bot\n    </p>\n\n</div>\n`;\n\n// Return output\nreturn [\n    {\n        json: {\n            Subject: subject,\n            Body: body\n        }\n    }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "2b29dd3e-3252-44c6-aa11-8fedc53a61f2",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sendTo": "dazzlingdany@gmail.com",
+        "subject": "={{ $json.Subject }}",
+        "message": "={{ $json.Body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "id": "ba1d80a4-1e47-4623-8924-7cfec706ec3e",
+      "name": "Send a message",
+      "webhookId": "06b3b34a-132f-4bcf-b48a-03ab6bbc0889",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZLq3zlTsgA6xrxqn",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ba78411f-dd43-45e3-8434-cfdc04e1d46c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1c43e6c348bbf39187e23df9bc329a8be093316828dbba05fe35e7f44fa8e596"
+  },
+  "nodeGroups": [],
+  "id": "2oGPlnLXr3Wa14u3",
+  "tags": []
+}
